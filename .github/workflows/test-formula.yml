@@ -1,0 +1,70 @@
+name: Test Formula
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Formula/**"
+      - ".github/workflows/test-formula.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "Formula/**"
+      - ".github/workflows/test-formula.yml"
+
+jobs:
+  test:
+    name: Brew test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-14, macos-15]
+
+    steps:
+      - name: Checkout tap repository
+        uses: actions/checkout@v4
+
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@master
+
+      - name: Tap local repository
+        run: |
+          mkdir -p "$(brew --repository)/Library/Taps/open-octopus"
+          ln -s "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/open-octopus/homebrew-tap"
+
+      - name: Install formula from source
+        run: brew install --build-from-source open-octopus/tap/openoctopus
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+
+      - name: Run brew test
+        run: brew test open-octopus/tap/openoctopus
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+
+      - name: Run brew audit
+        run: brew audit --strict open-octopus/tap/openoctopus
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+
+  audit:
+    name: Audit formula style
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout tap repository
+        uses: actions/checkout@v4
+
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@master
+
+      - name: Tap local repository
+        run: |
+          mkdir -p "$(brew --repository)/Library/Taps/open-octopus"
+          ln -s "$GITHUB_WORKSPACE" "$(brew --repository)/Library/Taps/open-octopus/homebrew-tap"
+
+      - name: Audit formula (strict + online)
+        run: brew audit --strict --online open-octopus/tap/openoctopus
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1

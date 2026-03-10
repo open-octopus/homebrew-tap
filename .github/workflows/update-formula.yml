@@ -1,0 +1,90 @@
+name: Update Formula
+
+on:
+  repository_dispatch:
+    types: [release]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (CalVer, e.g. 2026.3.10)"
+        required: true
+        type: string
+      sha256:
+        description: "SHA256 hash of the release tarball"
+        required: true
+        type: string
+
+jobs:
+  update:
+    name: Update formula version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout tap repository
+        uses: actions/checkout@v4
+
+      - name: Determine version and SHA
+        id: release
+        run: |
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            echo "version=${{ github.event.client_payload.version }}" >> "$GITHUB_OUTPUT"
+            echo "sha256=${{ github.event.client_payload.sha256 }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${{ inputs.version }}" >> "$GITHUB_OUTPUT"
+            echo "sha256=${{ inputs.sha256 }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validate inputs
+        run: |
+          VERSION="${{ steps.release.outputs.version }}"
+          SHA256="${{ steps.release.outputs.sha256 }}"
+
+          if [ -z "$VERSION" ] || [ -z "$SHA256" ]; then
+            echo "::error::Both version and sha256 are required"
+            exit 1
+          fi
+
+          # Validate CalVer format (YYYY.M.D or YYYY.MM.DD)
+          if ! echo "$VERSION" | grep -qE '^[0-9]{4}\.[0-9]{1,2}\.[0-9]{1,2}$'; then
+            echo "::error::Version must be in CalVer format (YYYY.M.D), got: $VERSION"
+            exit 1
+          fi
+
+          # Validate SHA256 format (64 hex characters)
+          if ! echo "$SHA256" | grep -qE '^[a-f0-9]{64}$'; then
+            echo "::error::SHA256 must be a 64-character hex string, got: $SHA256"
+            exit 1
+          fi
+
+          echo "Updating formula to version $VERSION with SHA256 $SHA256"
+
+      - name: Update formula
+        run: |
+          VERSION="${{ steps.release.outputs.version }}"
+          SHA256="${{ steps.release.outputs.sha256 }}"
+          FORMULA="Formula/openoctopus.rb"
+
+          # Update the tarball URL
+          sed -i "s|url \"https://github.com/open-octopus/openoctopus/releases/download/v[^\"]*\"|url \"https://github.com/open-octopus/openoctopus/releases/download/v${VERSION}/openoctopus-${VERSION}.tar.gz\"|" "$FORMULA"
+
+          # Update the SHA256
+          sed -i "s|sha256 \"[^\"]*\"|sha256 \"${SHA256}\"|" "$FORMULA"
+
+          # Update the version
+          sed -i "s|version \"[^\"]*\"|version \"${VERSION}\"|" "$FORMULA"
+
+          echo "--- Updated formula ---"
+          head -10 "$FORMULA"
+
+      - name: Commit and push
+        run: |
+          VERSION="${{ steps.release.outputs.version }}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add Formula/openoctopus.rb
+          git commit -m "openoctopus ${VERSION}"
+          git push
