@@ -49,6 +49,10 @@ brew install open-octopus/tap/openoctopus
 
 **Dependencies installed automatically**: Node.js 22
 
+<p align="center">
+  <img src="docs/images/install-flow.png" alt="Homebrew Installation Flow" width="800">
+</p>
+
 ### Quick Start
 
 ```bash
