@@ -2,6 +2,7 @@ class Openoctopus < Formula
   desc "Realm-native personal life assistant Agent system"
   homepage "https://openoctopus.club"
   url "https://github.com/open-octopus/openoctopus/releases/download/v2026.3.10/openoctopus-2026.3.10.tar.gz"
+  # Updated automatically by .github/workflows/update-formula.yml on release
   sha256 "PLACEHOLDER_SHA256"
   license "MIT"
   version "2026.3.10"
