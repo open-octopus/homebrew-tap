@@ -13,15 +13,14 @@
 
 <p align="center">
   <a href="https://github.com/open-octopus/homebrew-tap/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License"></a>
-  <a href="#"><img src="https://img.shields.io/badge/Status-Planned-yellow?style=for-the-badge" alt="Status"></a>
+  <a href="#"><img src="https://img.shields.io/badge/Phase_3-Planned-lightgrey?style=for-the-badge" alt="Phase 3"></a>
   <a href="https://github.com/open-octopus/openoctopus"><img src="https://img.shields.io/badge/Core_Repo-OpenOctopus-6C3FA0?style=for-the-badge" alt="Core"></a>
   <a href="https://discord.gg/mwNTk8g5fV"><img src="https://img.shields.io/badge/Discord-The_Reef-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
 ---
 
-> **Status: Planned** — Part of the OpenOctopus ecosystem roadmap.
-> Star this repo to follow progress.
+> **Status: Phase 3 — Planned.** Part of the OpenOctopus ecosystem roadmap. Homebrew distribution launches after core product stabilizes. Phase 1 focuses on chat-native family hub (Telegram/WeChat/Web).
 
 ## What is homebrew-tap?
 
@@ -135,7 +134,7 @@ homebrew-tap/
 
 ```ruby
 class Openoctopus < Formula
-  desc "Realm-native life agent system"
+  desc "AI family home hub"
   homepage "https://openoctopus.club"
   url "https://github.com/open-octopus/openoctopus/releases/download/v#{version}/openoctopus-#{version}.tar.gz"
   license "MIT"
